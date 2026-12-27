@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.13"
-# dependencies = [ "sh", "loguru" ]
+# dependencies = [ "sh", "loguru", "packaging" ]
 # ///
 """Pre-generation tasks for cookiecutter templates."""
 
@@ -9,6 +9,7 @@ import sys
 from functools import partial
 
 from loguru import logger
+from packaging.version import Version
 
 
 def _logger_setup() -> None:
@@ -30,10 +31,13 @@ def _logger_setup() -> None:
 
 
 def pre_gen_project() -> int:
-    """Things to do before cookiecutter renders the template.
-
-    - no pre-generation tasks (yet).
-    """
+    """Reject unsupported Python versions before writing project files."""
+    minimum = Version("{{ cookiecutter.python_version_min }}")
+    development = Version("{{ cookiecutter.python_version_dev }}")
+    maximum = Version("{{ cookiecutter.python_version_max }}")
+    if not Version("3.13") <= minimum <= development < maximum:
+        logger.error("Expected 3.13 <= minimum Python <= development Python < maximum Python.")
+        return 1
     return 0
 
 

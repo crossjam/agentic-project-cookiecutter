@@ -3,7 +3,7 @@ name = "agentic-project-cookiecutter"
 version = "2.0.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = []
 
 [dependency-groups]
@@ -11,6 +11,7 @@ dev = [
     "cookiecutter>=2.6.0",
     "poethepoet>=0.35.0",
     "pytest>=8.4.0",
+    "pyyaml>=6",
     "ruff>=0.11.13",
     "sphinx>=8.2.3",
     "toml-cli",
@@ -147,6 +148,6 @@ markers = [
 ]
 
 [tool.agentic-project-cookiecutter.ci]
-test-python-versions = ["3.11", "3.12", "3.13"]
+test-python-versions = ["3.13", "3.14", "3.15"]
 
 

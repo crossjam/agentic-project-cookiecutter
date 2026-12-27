@@ -7,7 +7,6 @@ readme = "README.md"
 license = "{{ cookiecutter.license }}"
 {%- endif %}
 authors = [{name = "{{ cookiecutter.github_username }}", email = "{{ cookiecutter.email }}"}]
-repository = "{{ cookiecutter.repository }}"
 requires-python = ">={{ cookiecutter.python_version_min }},<{{ cookiecutter.python_version_max }}"
 dependencies = [
     "loguru",
@@ -58,7 +57,6 @@ dev = [
     "pytest-cov",
     "ruff",
     "ty",
-    "toml-cli",
 ]
 docs = [
     "mkdocs",
@@ -78,33 +76,45 @@ docs = [
 
 [tool.poe.tasks]
 
-# Code Quality
-
-_generate_coverage = "pytest --cov=./src/{{ cookiecutter.package_name }} --cov-report=html"
-_open_report = "open htmlcov/index.html"
-coverage.sequence = [ "_generate_coverage", "_open_report"]
-coverage.help = "[Code Quality] Open generated coverage report in a browser."
-
-ty.cmd = "ty check src/{{ cookiecutter.package_name }}"
-ty.help = "[Code Quality] Run ty type checker on source."
-
-ruff-check.cmd = "ruff check src tests"
-ruff-check.help = "[Code Quality] Run ruff check on source."
-
-ruff-format.cmd = "ruff format src tests"
-ruff-format.help = "[Code Quality] Run ruff format on source."
-
-ruff.sequence = ["ruff-check", "ruff-format"]
-ruff.help = "[Code Quality] Run Ruff check and format on source."
-
-check.sequence = [ "ruff", "ty" ]
-check.help = "[Code Quality] Run all code quality tools on source."
-
+# Local verification never rewrites source. Use fix or format explicitly.
+lint.cmd = "ruff check --no-fix src tests"
+format-check.cmd = "ruff format --check src tests"
+format.cmd = "ruff format src tests"
+_lint-fix.cmd = "ruff check --fix src tests"
+fix.sequence = ["_lint-fix", "format"]
+fix.help = "Apply safe lint fixes and format source and tests."
+typecheck.cmd = "ty check src tests"
 test.cmd = "pytest"
-test.help = "[Code Quality] Runs testing suites using pytest."
+test-fast.cmd = "pytest -m 'not slow'"
+coverage.cmd = "pytest --cov={{ cookiecutter.package_name }} --cov-report=term-missing --cov-report=html --cov-report=xml"
 
-qc.sequence = [ "test", "ruff", "ty" ]
-qc.help = "[Code Quality] Run all code quality tasks."
+check.sequence = ["lint", "format-check", "typecheck"]
+check.help = "Check lint, formatting and types without modifying source."
+qc.sequence = ["check", "test"]
+qc.help = "Run all local checks and tests."
+
+security-code.cmd = "ruff check --no-fix --select S src"
+audit.cmd = "uv audit --locked"
+audit.help = "Check locked dependencies against online vulnerability data."
+security.sequence = ["security-code", "audit"]
+build.cmd = "uv build"
+ci.sequence = ["check", "coverage", "audit", "build"]
+ci.help = "Validate, test with coverage, audit dependencies and build."
+
+# Backwards-compatible task names
+ty.ref = "typecheck"
+ruff-check.ref = "lint"
+ruff-format.ref = "format"
+ruff.sequence = ["lint", "format-check"]
+
+# Optional AI review (requires roborev on PATH)
+review-init.cmd = "roborev init"
+review-init.help = "Install local Git hooks and start the roborev daemon."
+review.cmd = "roborev review --dirty --wait"
+review-head.cmd = "roborev review --wait"
+review-branch.cmd = "roborev review --branch --wait"
+review-security.cmd = "roborev review --dirty --type security --wait"
+review-status.cmd = "roborev status"
 
 # Publish tasks
 
@@ -160,21 +170,21 @@ tree.help = "List project files in tree format."
 
 # Documentation
 
-docs-serve.cmd = "mkdocs serve"
+docs-serve.cmd = "uv run --locked --group docs mkdocs serve"
 docs-serve.help = "[Documentation] Serve documentation locally for development."
 
-docs-build.cmd = "mkdocs build"
+docs-build.cmd = "uv run --locked --group docs mkdocs build --strict"
 docs-build.help = "[Documentation] Build documentation for production."
 
-docs-deploy.cmd = "mkdocs gh-deploy"
+docs-deploy.cmd = "uv run --locked --group docs mkdocs gh-deploy"
 docs-deploy.help = "[Documentation] Deploy documentation to GitHub Pages."
 
 # Tool Options
 
 [tool.pytest.ini_options]
+markers = ["slow: tests excluded from test-fast"]
 
 [tool.ruff]
-fix = true
 lint.select = [
   # isort
   "I",
@@ -182,6 +192,8 @@ lint.select = [
   "ALL"
 ]
 lint.ignore = [
+  # Copyright headers are optional for generated projects.
+  "CPY001",
   # missing-trailing-comma (COM812)
   "COM812",
   # incorrect-blank-line-before-class (D203)
@@ -217,4 +229,5 @@ lint.ignore = [
 [tool.ty]
 
 [tool.{{ cookiecutter.package_name }}.ci]
-test-python-versions = {{ cookiecutter.python_testing_matrix }}
+{% set matrix = cookiecutter.python_testing_matrix %}
+test-python-versions = {% if matrix is string and not matrix.startswith('[') %}["{{ matrix }}"]{% else %}{{ matrix }}{% endif %}

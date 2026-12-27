@@ -4,15 +4,18 @@ This directory contains GitHub Actions workflows for automated testing, building
 
 ## Workflows Overview
 
-### release.yaml - Test, Publish and Release
+### ci.yml and security.yml
 
-A comprehensive CI/CD pipeline with the following stages:
-1. **get-python-versions** - Dynamically extract Python test versions from `pyproject.toml`
-2. **test** - Run tests across multiple OS and Python versions
-3. **build** - Build package artifacts
-4. **publish** - Publish to PyPI
-5. **github-release** - Create GitHub release with auto-generated changelog
-6. **deploy-docs** - Trigger documentation deployment
+Pull requests and pushes to main run locked Poe checks and a build on the
+development interpreter, followed by tests across the Python and OS matrix.
+Pull requests also run `uv run --locked poe security` including an online
+dependency audit. Security runs weekly on Monday and on manual dispatch.
+
+### release.yaml
+
+Reuses CI and security before building release distributions. Only the PyPI
+job can request a publishing token. The GitHub release and documentation
+dispatch jobs have write access to repository contents.
 
 ### docs.yml - Deploy Documentation
 
@@ -32,18 +35,18 @@ The workflow automatically detects Python test versions from your `pyproject.tom
 
 ```toml
 [tool.{{ cookiecutter.package_name }}.ci]
-test-python-versions = ["3.11", "3.12", "3.13"]
+test-python-versions = ["3.13", "3.14", "3.15"]
 ```
 
-If not found, falls back to cookiecutter template defaults.
+Keep this list aligned with the supported Python range.
 
 ### Matrix Testing
 
 The test stage utilizes the `matrix` feature to test against:
 - Multiple operating systems (configurable via cookiecutter)
-- Multiple Python versions (dynamic or fallback)
+- Multiple Python versions (configured in pyproject.toml)
 
-Reduce the `os` and `python_versions` lists in cookiecutter.json to suit your needs.
+Edit the OS list in ci.yml to change runner coverage.
 
 ### Triggers
 

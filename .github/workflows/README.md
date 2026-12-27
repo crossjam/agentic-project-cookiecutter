@@ -25,11 +25,11 @@ The workflow runs the fast test suite (`poe test_fast`) across multiple Python v
 **Dynamic Python Version Detection**: The workflow extracts test versions from `pyproject.toml`:
 
 ```toml
-[tool.python-package-cookiecutter.ci]
-test-python-versions = ["3.11", "3.12", "3.13"]
+[tool.agentic-project-cookiecutter.ci]
+test-python-versions = ["3.13", "3.14", "3.15"]
 ```
 
-If this configuration is missing, it falls back to the default versions. This provides a single source of truth for Python testing versions.
+The workflow reads this list as TOML and serializes it as JSON for the matrix.
 
 ### Release Process
 

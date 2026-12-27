@@ -75,7 +75,7 @@ def available_python_versions() -> list[str]:
 
     for vinfo in version_data:
         v = Version(vinfo["version"])
-        if v.is_prerelease:
+        if v.is_prerelease or v.major != 3 or v.minor < 13:
             continue
         version = Version(f"{v.major}.{v.minor}")
         versions.add(version)
@@ -109,7 +109,8 @@ def pre_prompt(config_file: str | Path | None = None) -> int:
         with suppress((sh.CommandNotFound, sh.ErrorReturnCode_1)):
             discovered[key] = git_global_config(target).strip()
 
-    discovered["_python_versions"] = available_python_versions()
+    if versions := available_python_versions():
+        discovered["_python_versions"] = versions
 
     config_file = Path(config_file or "cookiecutter.json")
     cookiecutter = json.loads(config_file.read_text())

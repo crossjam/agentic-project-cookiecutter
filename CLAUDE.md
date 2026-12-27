@@ -36,4 +36,4 @@ Cookiecutter template for modern Python packages with CLI, testing, and GitHub a
 **Template**: `poe release_patch/minor/major` → Auto-test + GitHub release (no PyPI)  
 **Generated Projects**: `poe publish_patch/minor/major` → Auto-test + PyPI + GitHub release + docs
 
-Dynamic Python version config: `[tool.package.ci] test-python-versions = ["3.11", "3.12"]`
+Dynamic Python version config: `[tool.package.ci] test-python-versions = ["3.13", "3.14", "3.15"]`

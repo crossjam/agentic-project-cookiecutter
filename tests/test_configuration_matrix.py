@@ -1,6 +1,7 @@
 """Test different configuration combinations systematically."""
 
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -33,42 +34,26 @@ class TestConfigurationMatrix:
             "package_name": pkg_name,
         }
 
-        # Skip hooks when pydantic settings disabled to avoid ruff issues
-        if not use_pydantic_settings:
-            context["_hooks_ran"] = False
-            project_path = bake(
-                template=str(template_root),
-                no_input=True,
-                extra_context=context,
-                output_dir=tmp_path,
-                accept_hooks=False,
-            )
-        else:
-            project_path = bake(
+        project_path = Path(
+            bake(
                 template=str(template_root),
                 no_input=True,
                 extra_context=context,
                 output_dir=tmp_path,
             )
+        )
+        assert check_project_contents(project_path, pkg_name, context)
 
-        project_path = Path(project_path)
-
-        # Verify project structure
-        assert check_project_contents(project_path, context["package_name"], context)
-
-        # Test that the project builds with the specified backend (only if hooks ran)
-        if use_pydantic_settings:  # Only test build if hooks ran properly
+        for task in ("qc", "build"):
             result = subprocess.run(
-                ["uv", "build"],  # noqa: S607
+                ["uv", "run", "--locked", "poe", task],  # noqa: S607
                 cwd=project_path,
                 capture_output=True,
                 text=True,
-                timeout=60,
+                timeout=120,
                 check=False,
             )
-            assert result.returncode == 0, (
-                f"Build failed for {build_backend}: {result.stderr}"
-            )
+            assert result.returncode == 0, result.stdout + result.stderr
 
         # Verify pyproject.toml contains correct build system
         pyproject_content = (project_path / "pyproject.toml").read_text()
@@ -153,25 +138,15 @@ class TestConfigurationMatrix:
             "package_name": pkg_name,
         }
 
-        # Skip hooks to avoid ruff issues when settings are disabled
-        if not use_pydantic_settings:
-            context["_hooks_ran"] = False
-            project_path = bake(
+        project_path = Path(
+            bake(
                 template=str(template_root),
                 no_input=True,
                 extra_context=context,
                 output_dir=tmp_path,
                 accept_hooks=False,
             )
-        else:
-            project_path = bake(
-                template=str(template_root),
-                no_input=True,
-                extra_context=context,
-                output_dir=tmp_path,
-            )
-
-        project_path = Path(project_path)
+        )
 
         # Check main module for feature flags
         main_module = project_path / "src" / context["package_name"] / "__main__.py"
@@ -230,18 +205,19 @@ class TestConfigurationMatrix:
             "package_name": "ci_test",
         }
 
-        project_path = bake(
-            template=str(template_root),
-            no_input=True,
-            extra_context=context,
-            output_dir=tmp_path,
+        project_path = Path(
+            bake(
+                template=str(template_root),
+                no_input=True,
+                extra_context=context,
+                output_dir=tmp_path,
+                accept_hooks=False,
+            )
         )
 
-        project_path = Path(project_path)
-
         # Verify GitHub workflow file
-        workflow_file = project_path / ".github" / "workflows" / "release.yaml"
-        assert workflow_file.exists(), "Release workflow should exist"
+        workflow_file = project_path / ".github" / "workflows" / "ci.yml"
+        assert workflow_file.exists(), "CI workflow should exist"
 
         workflow_content = workflow_file.read_text()
 
@@ -249,8 +225,12 @@ class TestConfigurationMatrix:
         for os in os_matrix.split(", "):
             assert os.strip() in workflow_content, f"OS {os} should be in workflow"
 
-        # Verify Python version matrix (this is more complex due to Jinja rendering)
-        # Just check that the workflow is valid YAML and contains expected structure
+        config = tomllib.loads((project_path / "pyproject.toml").read_text())
+        versions = config["tool"]["ci_test"]["ci"]["test-python-versions"]
+        assert isinstance(versions, list)
+        assert versions
+        assert all(isinstance(version, str) for version in versions)
+        assert "fromJSON(needs.check.outputs.versions)" in workflow_content
         assert "strategy:" in workflow_content
         assert "matrix:" in workflow_content
 

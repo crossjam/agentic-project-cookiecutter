@@ -44,60 +44,67 @@ uvx pip install {{ cookiecutter.package_name }}
 
 ## Development
 
-This project and it's virtual environment is managed using [uv][uv] and
-is configured to support automatic activation of virtual environments
-using [direnv][direnv]. Development activites such as linting and testing
-are automated via [Poe The Poet][poethepoet], run `poe` after cloning
-this repo.
+Use Python {{ cookiecutter.python_version_min }} or later and [uv][uv] with
+`uv audit` support (tested with uv 0.13.5). No global Poe installation or
+virtual environment activation is needed.
 
-### Clone
 ```console
 git clone {{ cookiecutter.repository }}
 cd {{ cookiecutter.package_name }}
-```
-### Allow Direnv _optional_ but recommended
-```console
-direnv allow
+uv sync --locked
+uv run poe --help
 ```
 
-### Create a Virtual Environment
-```console
-uv venv
-```
-### Install Dependencies
-```console
-uv sync
-```
-### Run `poe`
-```console
-poe --help
-```
+[Project instructions](AGENTS.md) apply to humans and coding agents.
+Use `uv run --locked poe <task>` to run [Poe the Poet][poe] tasks.
+
+| Task | Purpose |
+| --- | --- |
+| `lint`, `format-check`, `typecheck` | Check individual rules without editing files |
+| `check`, `qc` | Run all three checks, plus pytest for `qc` |
+| `format`, `fix` | Format files or apply safe lint fixes and format |
+| `test`, `test-fast`, `coverage` | Run pytest, skip slow tests, or produce terminal, HTML and XML reports |
+| `security-code`, `audit` | Scan Python source or audit locked dependencies including development and docs groups |
+| `security` | Run both security checks. The dependency audit needs network access |
+| `build`, `ci` | Build distributions or run checks, coverage, online audit and build |
+
+### Optional AI review
+
+Install [roborev](https://www.roborev.io/docs/quickstart/) and configure your
+preferred agent locally. Run `uv run poe review-init` once per clone to install
+Git hooks and start the daemon, unless enabled during generation.
+[Review criteria](REVIEW.md) are shared. Credentials and model selection stay local.
+
+Use `uv run poe review` for uncommitted edits, `review-head` for the last commit,
+`review-branch` for a branch, or `review-security` for a security review of
+uncommitted changes. Reviews wait for a result and can consume model usage.
+Check the daemon with `uv run poe review-status`. Normal checks and CI work without roborev.
 
 ### Release Management
 
 This project uses automated release management with GitHub Actions:
 
 #### Version Bumping
-- `poe publish_patch` - Bump patch version, commit, tag, and push
-- `poe publish_minor` - Bump minor version, commit, tag, and push  
-- `poe publish_major` - Bump major version, commit, tag, and push
+- `uv run poe publish_patch` - Bump patch version, commit, tag, and push
+- `uv run poe publish_minor` - Bump minor version, commit, tag, and push
+- `uv run poe publish_major` - Bump major version, commit, tag, and push
 
 #### Release Notes
-- `poe changelog` - Generate changelog since last tag
-- `poe release-notes` - Generate release notes file
+- `uv run poe changelog` - Generate changelog since last tag
+- `uv run poe release-notes` - Generate release notes file
 
 #### Automatic Releases
 When you push a version tag (e.g., `v1.0.0`), the unified GitHub Actions workflow will:
 1. **Test** - Run tests across all supported Python versions and OS combinations
 2. **Publish** - Build and publish to PyPI (only if tests pass)
-3. **GitHub Release** - Create GitHub release with auto-generated notes and artifacts (only if PyPI publish succeeds)
+3. **GitHub Release** - Create GitHub release with auto-generated notes and artifacts (after the build succeeds)
 
 This ensures a complete release pipeline where each step depends on the previous step's success.
 
 #### MkDocs Documentation
-- `poe docs-serve` - Serve documentation locally
-- `poe docs-build` - Build documentation
-- `poe docs-deploy` - Deploy to GitHub Pages
+- `uv run poe docs-serve` - Serve documentation locally
+- `uv run poe docs-build` - Build documentation
+- `uv run poe docs-deploy` - Deploy to GitHub Pages
 
 The template includes MkDocs with {{ cookiecutter.mkdocs_theme }} theme and automatic deployment to GitHub Pages.
 

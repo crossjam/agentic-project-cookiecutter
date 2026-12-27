@@ -27,13 +27,13 @@ Get your Python package up and running in minutes with this cookiecutter templat
 
 ### Using uvx (Recommended)
 ```console
-uvx cookiecutter gh:JnyJny/python-package-cookiecutter
+uvx cookiecutter gh:crossjam/agentic-project-cookiecutter
 ```
 
 ### Using pip
 ```console
 pip install cookiecutter
-cookiecutter gh:JnyJny/python-package-cookiecutter
+cookiecutter gh:crossjam/agentic-project-cookiecutter
 ```
 
 ### Configuration Prompts
@@ -69,7 +69,7 @@ build_backend [uv]: uv/hatch
 
 #### Testing Configuration
 ```
-python_testing_matrix [["3.11", "3.12", "3.13"]]: Python versions to test
+python_testing_matrix [["3.13", "3.14", "3.15"]]: Python versions to test
 os_testing_matrix [ubuntu-latest]: Operating systems to test
 ```
 
@@ -95,7 +95,7 @@ poe --help
 
 You'll see tasks for:
 - **Testing**: `poe test`, `poe coverage`
-- **Code Quality**: `poe ty`, `poe ruff`, `poe check`, `poe qc`
+- **Code Quality**: `uv run poe check`, `uv run poe qc`, `uv run poe security`
 - **Publishing**: `poe publish_patch`, `poe publish_minor`, `poe publish_major`
 - **Documentation**: `poe docs-serve`, `poe docs-build`, `poe docs-deploy`
 - **Utilities**: `poe clean`, `poe tree`

@@ -103,23 +103,24 @@ With file logging enabled:
 Pre-configured tasks in `pyproject.toml`:
 
 ```console
-# Code Quality
-poe ty              # Type checking with ty
-poe ruff-check      # Linting with ruff
-poe ruff-format     # Code formatting with ruff
-poe ruff            # Both linting and formatting
-poe check           # Quick quality checks
-poe qc              # Comprehensive quality control
-
-# Testing
-poe test            # Run pytest
-poe coverage        # Generate coverage report
+uv run poe lint          # Check source and tests
+uv run poe format-check  # Verify formatting
+uv run poe typecheck     # Run ty
+uv run poe check         # Run all three checks
+uv run poe fix           # Apply safe fixes and format files
+uv run poe test          # Run pytest
+uv run poe test-fast     # Exclude slow tests
+uv run poe qc            # Run checks and tests
+uv run poe coverage      # Generate HTML, XML and terminal reports
+uv run poe security      # Scan source and audit locked dependencies online
+uv run poe ci            # Check, measure coverage, audit and build
+uv run poe review        # Review uncommitted changes with roborev
 
 # Publishing
 poe publish_patch   # Patch version release (1.0.0 -> 1.0.1)
 poe publish_minor   # Minor version release (1.0.0 -> 1.1.0)
 poe publish_major   # Major version release (1.0.0 -> 2.0.0)
-poe publish         # Alias for publish_minor
+poe publish         # Alias for publish_patch
 
 # Documentation
 poe docs-serve      # Serve docs locally
@@ -142,7 +143,9 @@ Comprehensive code quality tools:
 ### GitHub Integration
 
 #### Workflows
-Two main GitHub Actions workflows:
+Pull requests run `ci.yml` for checks, builds and matrix tests, plus
+`security.yml` for source and dependency scanning. CI also runs on pushes to
+main. Security scans repeat weekly. Releases reuse both workflows.
 
 **Release Workflow** (`release.yaml`):
 1. **Dynamic Python Version Detection**: Reads test versions from `pyproject.toml`
@@ -257,7 +260,7 @@ docs/
 {
     "build_backend": ["uv", "hatch"],
     "python_version_dev": "3.13",
-    "python_testing_matrix": ["3.11", "3.12", "3.13"],
+    "python_testing_matrix": ["3.13", "3.14", "3.15"],
     "os_testing_matrix": "ubuntu-latest, macos-latest, windows-latest"
 }
 ```
@@ -282,7 +285,7 @@ Modify Python versions and OS matrix in your project's `pyproject.toml`:
 
 ```toml
 [tool.your_package.ci]
-test-python-versions = ["3.11", "3.12", "3.13"]
+test-python-versions = ["3.13", "3.14", "3.15"]
 ```
 
 The workflow automatically detects and uses these versions.

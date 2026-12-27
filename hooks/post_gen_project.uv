@@ -101,7 +101,7 @@ def post_gen_project() -> int:
         (True, sh.uv.python.install.bake("{{ cookiecutter.python_version_dev }}")),
         (False, direnv_allow),
         (True, sh.uv.sync.bake("--quiet", "--no-progress")),
-        (True, sh.uvx.ruff.check.bake("--fix", "src", "tests")),
+        (True, sh.uv.run.bake("--locked", "poe", "fix")),
         (True, sh.git.init.bake("--quiet", "--initial-branch", "main")),
         (True, sh.git.add.bake(".")),
         (True, sh.git.commit.bake("-m", "initial commit")),
@@ -124,6 +124,15 @@ def post_gen_project() -> int:
                 raise
             logger.optional(f"Command failed: {cmd}")
             logger.optional(error.stderr.decode("utf-8").strip())
+
+    # {% if cookiecutter.initialize_roborev %}
+    try:
+        sh.roborev("init")
+    except (sh.CommandNotFound, sh.ErrorReturnCode) as error:
+        logger.optional(f"Could not initialize roborev: {error}. Retry with uv run poe review-init.")
+    # {% else %}
+    logger.optional("To enable automated reviews, install roborev and run uv run poe review-init.")
+    # {% endif %}
 
     print("✨ Your new project {{ cookiecutter.package_name }} is ready to use! ✨")
     return 0
