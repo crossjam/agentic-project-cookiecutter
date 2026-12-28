@@ -199,3 +199,4 @@ cython_debug/
 
 # python-project-cookiecutter temporary install directory
 tmp/
+.kata.local.toml
