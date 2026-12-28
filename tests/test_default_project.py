@@ -26,6 +26,20 @@ def test_default_project(
     )
 
 
+def test_optional_direnv(template_root: Path, generated_template_path: Path) -> None:
+    """Keep direnv opt-in and local overrides out of both repositories."""
+    hook = (template_root / "hooks/post_gen_project.uv").read_text()
+    assert "sh.direnv" not in hook
+    config = (template_root / ".envrc").read_text()
+    assert (generated_template_path / ".envrc").read_text() == config
+    assert "watch_file pyproject.toml" in config
+    assert "watch_file uv.lock" in config
+    assert "uv sync --locked --all-groups" in config
+    assert "source_env_if_exists .envrc.local" in config
+    for root in (template_root, generated_template_path):
+        assert ".envrc.local" in (root / ".gitignore").read_text().splitlines()
+
+
 def test_agent_project(template_root: Path, tmp_path: Path) -> None:
     """A custom project must provide usable, consistent agent and CI entry points."""
     project = Path(

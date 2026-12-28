@@ -62,12 +62,6 @@ def post_gen_project() -> int:
         for path in Path(subdir).rglob("*.py"):
             _remove_empty_comments(path)
 
-    try:
-        direnv_allow = sh.direnv.bake("allow")
-    except sh.CommandNotFound:
-        logger.optional("direnv is not available, skipping direnv allow.")
-        direnv_allow = lambda *args, **kwargs: None
-
     # {% if cookiecutter.create_github_repo is defined and cookiecutter.create_github_repo|string|lower == 'true' %}
     gh_repo_create = sh.gh.repo.create.bake(
         "{{ cookiecutter.package_name }}",
@@ -99,7 +93,6 @@ def post_gen_project() -> int:
 
     cmds = [
         (True, sh.uv.python.install.bake("{{ cookiecutter.python_version_dev }}")),
-        (False, direnv_allow),
         (True, sh.uv.sync.bake("--quiet", "--no-progress")),
         (True, sh.uv.run.bake("--locked", "poe", "fix")),
         (True, sh.git.init.bake("--quiet", "--initial-branch", "main")),
