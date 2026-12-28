@@ -30,7 +30,7 @@ list the tasks available in the current directory.
 | `uv run poe test` | Run the full suite, including configuration and integration tests |
 | `uv run ruff check --no-fix tests` | Lint template tests without editing them |
 | `uv run poe ruff` | Apply lint fixes and formatting, then inspect the diff |
-| `uv run --locked pip-audit --local --skip-editable` | Audit installed dependencies online |
+| `uv run --locked --group docs pip-audit --local --skip-editable` | Audit development and docs dependencies as in CI |
 
 For a smoke test, `uv run poe bake` generates `tmp/thing/` and can overwrite
 existing files there. Check the destination first. Keep GitHub creation and

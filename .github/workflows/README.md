@@ -14,11 +14,14 @@ A CI/CD pipeline for the cookiecutter template repository with the following sta
 ### Triggers
 
 - **Pull Requests**: Runs tests on all PRs to main branch
-- **Push to main**: Runs tests on main branch pushes  
 - **Tags**: Creates GitHub releases for semantic version tags (v1.0.0, v1.2.3, etc.)
 - **Manual**: Can be triggered manually via workflow_dispatch
 
 ### Testing
+
+Each Python version installs the locked development and documentation
+dependencies and runs `uv run --locked --group docs pip-audit --local --skip-editable`.
+An audit failure blocks the test job and any dependent release.
 
 The workflow runs the fast test suite (`poe test_fast`) across multiple Python versions to validate that the template generates correctly and all basic functionality works.
 
