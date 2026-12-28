@@ -53,6 +53,7 @@ git clone {{ cookiecutter.repository }}
 cd {{ cookiecutter.package_name }}
 uv sync --locked
 uv run poe --help
+uv run --locked pip-audit --local --skip-editable  # Audit installed packages
 ```
 
 [Project instructions](AGENTS.md) apply to humans and coding agents.

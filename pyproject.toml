@@ -8,6 +8,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "pip-audit",
     "cookiecutter>=2.6.0",
     "poethepoet>=0.35.0",
     "pytest>=8.4.0",

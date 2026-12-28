@@ -62,6 +62,7 @@ cd your-new-project
 uv run poe --help
 uv run --locked poe qc        # Lint, formatting check, types and tests
 uv run --locked poe security  # Source scan and online dependency audit
+uv run --locked pip-audit --local --skip-editable  # Audit installed packages
 uv run --locked poe ci        # Checks, coverage, audit and distribution build
 ```
 
