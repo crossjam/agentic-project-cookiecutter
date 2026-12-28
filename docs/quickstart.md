@@ -68,7 +68,7 @@ cd ../lumen_gallery
 ```
 
 Your project is now created with:
-- ✅ Virtual environment created and activated
+- ✅ Virtual environment created
 - ✅ Dependencies installed
 - ✅ Git repository initialized
 - ✅ Initial commit made
@@ -191,7 +191,8 @@ poe publish_patch
 **Virtual environment not activated?**
 ```console
 source .venv/bin/activate  # Manual activation
-# OR install direnv for automatic activation
+# If you use direnv, review .envrc and any .envrc.local before enabling it
+direnv allow
 ```
 
 **Tests failing?**

@@ -44,6 +44,11 @@ uvx pip install {{ cookiecutter.package_name }}
 
 ## Development
 
+If you use direnv, review `.envrc` and run `direnv allow` in this checkout.
+It syncs all locked dependency groups and activates `.venv`. Put personal
+overrides in `.envrc.local`, a Git-ignored shell script loaded automatically
+after activation. You can also use `uv run` without direnv.
+
 Use Python {{ cookiecutter.python_version_min }} or later and [uv][uv] with
 `uv audit` support (tested with uv 0.13.5). No global Poe installation or
 virtual environment activation is needed.
