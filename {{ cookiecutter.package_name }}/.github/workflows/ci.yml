@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: {% raw %}${{ steps.matrix.outputs.versions }}{% endraw %}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "{{ cookiecutter.python_version_dev }}"
+      - id: matrix
+        name: Read supported Python versions
+        run: |
+          uv run --locked python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, tomllib
+          with open("pyproject.toml", "rb") as project:
+              versions = tomllib.load(project)["tool"]["{{ cookiecutter.package_name }}"]["ci"]["test-python-versions"]
+          print("versions=" + json.dumps(versions))
+          PY
+      - run: uv run --locked poe check
+      - run: uv run --locked poe build
+
+  test:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [{{ cookiecutter.os_testing_matrix }}]
+        python-version: {% raw %}${{ fromJSON(needs.check.outputs.versions) }}{% endraw %}
+{% raw %}    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+{% endraw %}      - run: uv run --locked poe test

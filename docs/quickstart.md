@@ -8,7 +8,6 @@ Get your Python package up and running in minutes with this cookiecutter templat
 
 | Tool | Required | Purpose |
 |------|----------|---------|
-| [cookiecutter](https://cookiecutter.readthedocs.io/en/stable/index.html) | ✅ | Creates projects from templates |
 | [git](https://git-scm.com/downloads) | ✅ | Version control system |
 | [uv](https://docs.astral.sh/uv/) | ✅ | Python and dependency management |
 
@@ -25,58 +24,47 @@ Get your Python package up and running in minutes with this cookiecutter templat
 
 ## Step 1: Create Your Project
 
-### Using uvx (Recommended)
-```console
-uvx cookiecutter gh:JnyJny/python-package-cookiecutter
+From this checkout, run `uv run poe new`. uv installs Cookiecutter for you.
+
+1. Enter a name like **Lumen Gallery**. The package becomes `lumen_gallery`
+   and the command becomes `lumen-gallery`.
+2. Write a short description.
+3. Choose Apache 2.0 (default), MIT, BSD 3-Clause, GNU GPLv3 or MPL 2.0.
+4. Choose local (default), private GitHub or public GitHub.
+5. Choose **standard** for Pydantic settings and file logging,
+   **lightweight** for settings alone or **minimal** for neither.
+6. Choose whether to initialize roborev hooks and start the daemon (default off).
+
+To skip the name prompt and set the parent directory, run
+`uv run poe new "Lumen Gallery" -o ~/projects`. Without `-o`, the project
+is created next to the template checkout.
+
+Git supplies the author name and email. The wizard reads the GitHub login
+using `gh api user --jq .login`. Before creating a remote it checks that
+the handle matches the authenticated account. Run `gh auth login` if needed.
+Local projects can proceed with a warning when GitHub is unavailable.
+Review placeholder links before publishing.
+
+Save preferences in `~/.cookiecutterrc` to reuse them across projects.
+
+```yaml
+default_context:
+  full_name: Alex Example
+  email: alex@example.org
+  license: MIT
+  cli_profile: lightweight
+  initialize_roborev: false
 ```
 
-### Using pip
-```console
-pip install cookiecutter
-cookiecutter gh:JnyJny/python-package-cookiecutter
-```
-
-### Configuration Prompts
-
-The template will ask you several questions to configure your project:
-
-#### Basic Information
-```
-package_name [my_package]: your_package_name
-package_description [A short description]: Your package description
-author_name [Your Name]: Your Name
-author_email [your.email@example.com]: your.email@example.com
-github_username [yourusername]: yourusername
-```
-
-#### License Selection
-```
-license [MIT]:
-  1 - MIT
-  2 - Apache-2.0
-  3 - GPL-3.0
-  4 - BSD-3-Clause
-  5 - no-license
-```
-
-#### Feature Options
-```
-use_pydantic_settings [True]: True/False
-log_to_file [False]: True/False
-create_github_repo [False]: True/False
-build_backend [uv]: uv/hatch
-```
-
-#### Testing Configuration
-```
-python_testing_matrix [["3.11", "3.12", "3.13"]]: Python versions to test
-os_testing_matrix [ubuntu-latest]: Operating systems to test
-```
+The wizard always defaults to local creation. For a custom CLI name, Python
+versions, testing matrix, documentation theme or no license, use the full
+questionnaire with `uv run cookiecutter .`. Without a checkout, run
+`uvx cookiecutter gh:crossjam/agentic-project-cookiecutter`.
 
 ## Step 2: Navigate to Your Project
 
 ```console
-cd your_package_name
+cd ../lumen_gallery
 ```
 
 Your project is now created with:
@@ -95,7 +83,7 @@ poe --help
 
 You'll see tasks for:
 - **Testing**: `poe test`, `poe coverage`
-- **Code Quality**: `poe ty`, `poe ruff`, `poe check`, `poe qc`
+- **Code Quality**: `uv run poe check`, `uv run poe qc`, `uv run poe security`
 - **Publishing**: `poe publish_patch`, `poe publish_minor`, `poe publish_major`
 - **Documentation**: `poe docs-serve`, `poe docs-build`, `poe docs-deploy`
 - **Utilities**: `poe clean`, `poe tree`

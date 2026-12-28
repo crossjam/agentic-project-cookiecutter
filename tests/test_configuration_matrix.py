@@ -1,6 +1,7 @@
 """Test different configuration combinations systematically."""
 
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -12,126 +13,86 @@ from .conftest import check_project_contents
 class TestConfigurationMatrix:
     """Test various cookiecutter configuration combinations."""
 
-    @pytest.mark.parametrize("build_backend", ["uv", "hatch"])
     @pytest.mark.parametrize("use_pydantic_settings", [True, False])
-    def test_build_backend_combinations(
+    def test_uv_build_with_settings(
         self,
         tmp_path_factory: pytest.TempPathFactory,
         template_root: Path,
-        build_backend: str,
         use_pydantic_settings: bool,  # noqa: FBT001
     ) -> None:
-        """Test different build backend and settings combinations."""
-        pkg_name = f"build_{build_backend}_{use_pydantic_settings}".lower()
+        """Verify uv builds distributions with and without settings."""
+        pkg_name = f"build_uv_{use_pydantic_settings}".lower()
 
         tmp_path = tmp_path_factory.mktemp(pkg_name)
 
         context = {
-            "build_backend": build_backend,
             "use_pydantic_settings": use_pydantic_settings,
             "create_github_repo": False,
             "package_name": pkg_name,
         }
 
-        # Skip hooks when pydantic settings disabled to avoid ruff issues
-        if not use_pydantic_settings:
-            context["_hooks_ran"] = False
-            project_path = bake(
-                template=str(template_root),
-                no_input=True,
-                extra_context=context,
-                output_dir=tmp_path,
-                accept_hooks=False,
-            )
-        else:
-            project_path = bake(
+        project_path = Path(
+            bake(
                 template=str(template_root),
                 no_input=True,
                 extra_context=context,
                 output_dir=tmp_path,
             )
+        )
+        assert check_project_contents(project_path, pkg_name, context)
 
-        project_path = Path(project_path)
-
-        # Verify project structure
-        assert check_project_contents(project_path, context["package_name"], context)
-
-        # Test that the project builds with the specified backend (only if hooks ran)
-        if use_pydantic_settings:  # Only test build if hooks ran properly
+        for task in ("qc", "build"):
             result = subprocess.run(
-                ["uv", "build"],  # noqa: S607
+                ["uv", "run", "--locked", "poe", task],  # noqa: S607
                 cwd=project_path,
                 capture_output=True,
                 text=True,
-                timeout=60,
+                timeout=120,
                 check=False,
             )
-            assert result.returncode == 0, (
-                f"Build failed for {build_backend}: {result.stderr}"
-            )
+            assert result.returncode == 0, result.stdout + result.stderr
 
-        # Verify pyproject.toml contains correct build system
-        pyproject_content = (project_path / "pyproject.toml").read_text()
-        if build_backend == "uv":
-            assert "uv_build" in pyproject_content
-        else:
-            assert "hatchling" in pyproject_content
+        dist = project_path / "dist"
+        assert list(dist.glob("*.whl"))
+        assert list(dist.glob("*.tar.gz"))
 
     @pytest.mark.parametrize(
-        "license_name",
-        ["MIT", "Apache-2.0", "GPL-3.0", "no-license"],
+        ("license_name", "heading"),
+        [
+            ("Apache-2.0", "Apache License"),
+            ("MIT", "MIT License"),
+            ("GPL-3.0", "GNU GENERAL PUBLIC LICENSE"),
+            ("BSD-3-Clause", "BSD 3-Clause License"),
+            ("MPL-2.0", "Mozilla Public License Version 2.0"),
+            ("no-license", None),
+        ],
     )
     def test_license_variations(
         self,
-        tmp_path_factory: pytest.TempPathFactory,
+        tmp_path: Path,
         template_root: Path,
         license_name: str,
+        heading: str | None,
     ) -> None:
-        """Test different license configurations."""
-        tt = str.maketrans({"-": "_", ".": "_", " ": "_"})
-
-        pkg_name = f"license_test_{license_name.translate(tt)}".lower()
-        tmp_path = tmp_path_factory.mktemp(pkg_name)
-
-        context = {
-            "license": license_name,
-            "create_github_repo": False,
-            "package_name": pkg_name,
-        }
-
-        project_path = bake(
-            template=str(template_root),
-            no_input=True,
-            extra_context=context,
-            output_dir=tmp_path,
+        """Check the selected license text and distribution metadata together."""
+        project = Path(
+            bake(
+                template=str(template_root),
+                no_input=True,
+                accept_hooks=False,
+                default_config={"replay_dir": str(tmp_path)},
+                extra_context={"license": license_name, "package_name": "license_test"},
+                output_dir=tmp_path,
+            )
         )
-
-        project_path = Path(project_path)
-
-        # Verify LICENSE file exists and contains expected content
-        license_file = project_path / "LICENSE"
-
-        if license_name == "no-license":
-            assert not license_file.exists(), "no-license: LICENSE should not exist."
-            pytest.skip("No LICENSE file expected for no-license configuration")
-
-        assert license_file.exists(), f"LICENSE file missing for {license}"
-
-        license_content = license_file.read_text()
-
-        # Verify license-specific content
-        match license_name:
-            case "MIT":
-                assert "MIT License" in license_content
-            case "Apache-2.0":
-                assert "Apache License" in license_content
-            case "GPL-3.0":
-                assert "GNU GENERAL PUBLIC LICENSE" in license_content
-
-        # Verify pyproject.toml license field
-        pyproject_content = (project_path / "pyproject.toml").read_text()
-        if license_name != "no-license":
-            assert f'license = "{license_name}"' in pyproject_content
+        metadata = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+        license_file = project / "LICENSE"
+        if heading is None:
+            assert not license_file.exists()
+            assert "license" not in metadata
+        else:
+            assert heading in license_file.read_text()
+            assert metadata["license"] == license_name
 
     @pytest.mark.parametrize("log_to_file", [True, False])
     @pytest.mark.parametrize("use_pydantic_settings", [True, False])
@@ -153,25 +114,15 @@ class TestConfigurationMatrix:
             "package_name": pkg_name,
         }
 
-        # Skip hooks to avoid ruff issues when settings are disabled
-        if not use_pydantic_settings:
-            context["_hooks_ran"] = False
-            project_path = bake(
+        project_path = Path(
+            bake(
                 template=str(template_root),
                 no_input=True,
                 extra_context=context,
                 output_dir=tmp_path,
                 accept_hooks=False,
             )
-        else:
-            project_path = bake(
-                template=str(template_root),
-                no_input=True,
-                extra_context=context,
-                output_dir=tmp_path,
-            )
-
-        project_path = Path(project_path)
+        )
 
         # Check main module for feature flags
         main_module = project_path / "src" / context["package_name"] / "__main__.py"
@@ -230,18 +181,19 @@ class TestConfigurationMatrix:
             "package_name": "ci_test",
         }
 
-        project_path = bake(
-            template=str(template_root),
-            no_input=True,
-            extra_context=context,
-            output_dir=tmp_path,
+        project_path = Path(
+            bake(
+                template=str(template_root),
+                no_input=True,
+                extra_context=context,
+                output_dir=tmp_path,
+                accept_hooks=False,
+            )
         )
 
-        project_path = Path(project_path)
-
         # Verify GitHub workflow file
-        workflow_file = project_path / ".github" / "workflows" / "release.yaml"
-        assert workflow_file.exists(), "Release workflow should exist"
+        workflow_file = project_path / ".github" / "workflows" / "ci.yml"
+        assert workflow_file.exists(), "CI workflow should exist"
 
         workflow_content = workflow_file.read_text()
 
@@ -249,8 +201,12 @@ class TestConfigurationMatrix:
         for os in os_matrix.split(", "):
             assert os.strip() in workflow_content, f"OS {os} should be in workflow"
 
-        # Verify Python version matrix (this is more complex due to Jinja rendering)
-        # Just check that the workflow is valid YAML and contains expected structure
+        config = tomllib.loads((project_path / "pyproject.toml").read_text())
+        versions = config["tool"]["ci_test"]["ci"]["test-python-versions"]
+        assert isinstance(versions, list)
+        assert versions
+        assert all(isinstance(version, str) for version in versions)
+        assert "fromJSON(needs.check.outputs.versions)" in workflow_content
         assert "strategy:" in workflow_content
         assert "matrix:" in workflow_content
 
@@ -306,7 +262,6 @@ class TestConfigurationMatrix:
             "use_pydantic_settings": True,
             "log_to_file": True,
             "license": "Apache-2.0",
-            "build_backend": "uv",
             "package_name": "maximal_test",
             "readme_badges": True,
         }

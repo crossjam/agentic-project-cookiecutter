@@ -1,27 +1,27 @@
 """{{ cookiecutter.project_name }} pytest configuration file."""
 
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 
 
 @pytest.fixture(scope="session")
 def project_root() -> Path:
     """Return the root path of the project."""
-    yield Path.cwd()
+    return Path.cwd()
 
 
 @pytest.fixture(scope="session")
 def pyproject_path(project_root: Path) -> Path:
     """Return the path to the pyproject.toml file."""
-    yield project_root / "pyproject.toml"
+    return project_root / "pyproject.toml"
 
 
 @pytest.fixture(scope="session")
 def pyproject_toml(pyproject_path: Path) -> dict:
     """Return the contents of the pyproject.toml file."""
-    yield tomllib.load(pyproject_path.open("rb"))
+    return tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="session")

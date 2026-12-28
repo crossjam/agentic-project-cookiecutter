@@ -1,6 +1,7 @@
 """Test that poe tasks work correctly in generated projects."""
 
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -11,28 +12,70 @@ def test_poe_tasks_exist(generated_template_path: Path) -> None:
     pyproject_path = generated_template_path / "pyproject.toml"
     assert pyproject_path.exists()
 
-    content = pyproject_path.read_text()
-    expected_tasks = [
+    tasks = tomllib.loads(pyproject_path.read_text())["tool"]["poe"]["tasks"]
+    expected = {
+        "lint",
+        "format-check",
+        "format",
+        "fix",
+        "typecheck",
+        "check",
+        "test",
+        "test-fast",
         "coverage",
+        "qc",
+        "security-code",
+        "audit",
+        "security",
+        "ci",
+        "build",
+        "docs-build",
+        "docs-serve",
+        "review-init",
+        "review",
+        "review-branch",
+        "review-head",
+        "review-security",
+        "review-status",
         "ty",
         "ruff-check",
         "ruff-format",
         "ruff",
-        "check",
-        "test",
-        "qc",
         "publish_patch",
         "publish_minor",
         "publish_major",
         "publish",
         "clean",
         "tree",
-    ]
+    }
+    assert not expected.difference(tasks)
 
-    for task in expected_tasks:
-        assert f"{task}." in content or f"{task} =" in content, (
-            f"Task {task} not found in pyproject.toml"
+
+@pytest.mark.parametrize(
+    ("task", "violation"),
+    [("lint", "import os"), ("format-check", "value=  42"), ("qc", "import os")],
+)
+def test_validation_does_not_fix(
+    generated_template_path: Path,
+    task: str,
+    violation: str,
+) -> None:
+    """A failed check must leave fixable violations for the user to inspect."""
+    probe = generated_template_path / "src" / "validation_probe.py"
+    probe.write_text(violation + "\n")
+    try:
+        result = subprocess.run(
+            ["uv", "run", "--locked", "poe", task],  # noqa: S607
+            cwd=generated_template_path,
+            capture_output=True,
+            text=True,
+            check=False,
         )
+        assert result.returncode != 0
+        assert probe.name in result.stdout + result.stderr
+        assert probe.read_text() == violation + "\n"
+    finally:
+        probe.unlink(missing_ok=True)
 
 
 def test_poe_tasks_execute(generated_template_path: Path) -> None:

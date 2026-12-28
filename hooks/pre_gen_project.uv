@@ -1,14 +1,17 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.13"
-# dependencies = [ "sh", "loguru" ]
+# dependencies = [ "sh", "loguru", "packaging" ]
 # ///
 """Pre-generation tasks for cookiecutter templates."""
 
+import re
 import sys
 from functools import partial
 
+import sh
 from loguru import logger
+from packaging.version import Version
 
 
 def _logger_setup() -> None:
@@ -29,11 +32,56 @@ def _logger_setup() -> None:
     logger.optional = partial(logger.log, "OPTIONAL")
 
 
-def pre_gen_project() -> int:
-    """Things to do before cookiecutter renders the template.
+def valid_github_login(handle: str, login: str, *, publishing: bool) -> bool:
+    """Validate local metadata and require authenticated ownership before pushing."""
+    if not publishing and handle == "your_github_username":
+        logger.warning("No GitHub login detected. Update placeholder links before publishing.")
+        return True
 
-    - no pre-generation tasks (yet).
-    """
+    if not re.fullmatch(r"[A-Za-z0-9](?:-?[A-Za-z0-9])*", handle) or len(handle) > 39:
+        logger.error("Use a GitHub login without @ or spaces, not a display name.")
+        return False
+
+    if publishing:
+        try:
+            login = sh.gh("api", "user", "--jq", ".login", _timeout=5).strip()
+        except (sh.CommandNotFound, sh.ErrorReturnCode, sh.TimeoutException):
+            logger.error("Cannot verify GitHub identity. Run gh auth login and retry.")
+            return False
+        if login.casefold() != handle.casefold():
+            logger.error("GitHub login must match the account authenticated with gh.")
+            return False
+    elif login.casefold() != handle.casefold():
+        try:
+            actual = sh.gh("api", f"users/{handle}", "--jq", ".login", _timeout=5).strip()
+        except sh.ErrorReturnCode as error:
+            if b"HTTP 404" in error.stderr:
+                logger.error("GitHub could not find this login.")
+                return False
+            logger.warning("Could not verify the GitHub login for this local project.")
+        except (sh.CommandNotFound, sh.TimeoutException):
+            logger.warning("GitHub login unverified. Check links before publishing.")
+        else:
+            if actual.casefold() != handle.casefold():
+                logger.error("GitHub returned a different login.")
+                return False
+    return True
+
+
+def pre_gen_project() -> int:
+    """Reject unsupported Python versions before writing project files."""
+    minimum = Version("{{ cookiecutter.python_version_min }}")
+    development = Version("{{ cookiecutter.python_version_dev }}")
+    maximum = Version("{{ cookiecutter.python_version_max }}")
+    if not Version("3.13") <= minimum <= development < maximum:
+        logger.error("Expected 3.13 <= minimum Python <= development Python < maximum Python.")
+        return 1
+    if not valid_github_login(
+        {{ cookiecutter.github_username | tojson }},
+        {{ cookiecutter._github_login | default("") | tojson }},
+        publishing={{ (cookiecutter.create_github_repo | default(false) | string | lower == "true") or (cookiecutter._github_enable_pages | string | lower == "true") }},
+    ):
+        return 1
     return 0
 
 

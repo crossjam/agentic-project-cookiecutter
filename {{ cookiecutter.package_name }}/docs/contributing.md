@@ -15,13 +15,13 @@ cd {{ cookiecutter.package_name }}
 3. Install dependencies using `uv`:
 
 ```bash
-uv sync
+uv sync --locked
 ```
 
-4. Install pre-commit hooks:
+4. Optionally install roborev locally and enable automatic reviews:
 
 ```bash
-uv run pre-commit install
+uv run poe review-init
 ```
 
 ## Development Workflow
@@ -35,8 +35,11 @@ We use several tools to maintain code quality:
 uv run poe check
 
 # Or run individual tools
-uv run poe ruff      # Linting and formatting
-uv run poe ty        # Type checking
+uv run poe lint
+uv run poe format-check
+uv run poe typecheck
+uv run poe fix       # Apply safe fixes and formatting
+uv run poe security  # Includes online dependency audit
 ```
 
 ### Testing
@@ -58,7 +61,7 @@ uv run poe coverage
 Build and serve the documentation locally:
 
 ```bash
-uv run mkdocs serve
+uv run poe docs-serve
 ```
 
 The documentation will be available at `http://localhost:8000`.

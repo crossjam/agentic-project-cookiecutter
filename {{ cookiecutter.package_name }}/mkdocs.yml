@@ -1,6 +1,6 @@
-site_name: {{ cookiecutter.project_name }}
-site_description: {{ cookiecutter.project_short_description }}
-site_author: {{ cookiecutter.full_name }}
+site_name: {{ cookiecutter.project_name | tojson }}
+site_description: {{ cookiecutter.project_short_description | tojson }}
+site_author: {{ cookiecutter.full_name | tojson }}
 site_url: https://{{ cookiecutter.github_username }}.github.io/{{ cookiecutter.package_name }}/
 
 repo_name: {{ cookiecutter.github_username }}/{{ cookiecutter.package_name }}

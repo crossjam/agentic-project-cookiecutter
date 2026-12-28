@@ -1,0 +1,2 @@
+# Read project guidelines from REVIEW.md. Keep agent and model preferences local.
+review_md_fallback = true

@@ -37,7 +37,7 @@ with your project repository.
 ### Package Structure
 - **src/ layout** following Python packaging best practices
 - **Comprehensive testing** setup with pytest and coverage
-- **Multiple build backends** (uv or hatch) 
+- **uv** for dependency management and packaging
 - **Semantic versioning** with automated changelog generation
 - **Cross-platform testing** (Linux, macOS, Windows)
 
@@ -101,7 +101,7 @@ The template is highly configurable through cookiecutter prompts:
 - **Pydantic Settings**: Configuration management with environment variables
 - **File Logging**: Optional file-based logging in addition to console
 - **GitHub Repository**: Automatic repository creation and push
-- **Build Backend**: Choose between uv or hatch
+- **Build Backend**: uv_build
 - **Documentation Theme**: Multiple MkDocs theme options
 
 ### CI/CD Configuration

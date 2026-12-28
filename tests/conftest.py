@@ -18,6 +18,13 @@ BASE_MANIFEST = [
     ("is_dir", "src"),
     ("is_dir", "tests"),
     ("is_file", ".envrc"),
+    ("is_file", "AGENTS.md"),
+    ("is_file", "CLAUDE.md"),
+    ("is_file", "REVIEW.md"),
+    ("is_file", ".roborev.toml"),
+    ("is_file", ".github/copilot-instructions.md"),
+    ("is_file", ".github/workflows/ci.yml"),
+    ("is_file", ".github/workflows/security.yml"),
     ("is_file", ".github/ISSUE_TEMPLATE/1_bug_report.yaml"),
     ("is_file", ".github/ISSUE_TEMPLATE/2_feature_request.yaml"),
     ("is_file", ".github/ISSUE_TEMPLATE/3_question.yaml"),
@@ -32,7 +39,7 @@ BASE_MANIFEST = [
     ("is_file", "uv.lock"),
 ]
 
-BASE_SRC = ["__init__.py", "__main__.py", "self_subcommand.py"]
+BASE_SRC = ["__init__.py", "__main__.py", "config_utils.py", "self_subcommand.py"]
 
 
 def generate_expected_manifest(cookiecutter_context: dict) -> list[tuple[str, str]]:

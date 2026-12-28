@@ -3,14 +3,16 @@ name = "agentic-project-cookiecutter"
 version = "2.0.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = []
 
 [dependency-groups]
 dev = [
+    "pip-audit",
     "cookiecutter>=2.6.0",
     "poethepoet>=0.35.0",
     "pytest>=8.4.0",
+    "pyyaml>=6",
     "ruff>=0.11.13",
     "sphinx>=8.2.3",
     "toml-cli",
@@ -23,17 +25,20 @@ docs = [
 
 [tool.poe.tasks]
 
+new.cmd = "python new_project.py"
+new.help = "Create a sibling project with six prompts. Optionally pass a project name."
+
 test.cmd = "pytest"
 test.help = "Test cookiecutter package."
 
 test_fast.cmd = "pytest -m 'not slow and not integration and not cross_platform' --ignore=tests/test_configuration_matrix.py --ignore=tests/test_generate_projects.py tests/"
 test_fast.help = "Run fast subset of tests for release validation."
 
-ruff_check.cmd = "ruff check hooks tests"
-ruff_check.help = "ruff check on hooks and tests."
+ruff_check.cmd = "ruff check hooks tests new_project.py"
+ruff_check.help = "ruff check on hooks, tests and wizard."
 
-ruff_format.cmd = "ruff format hooks tests"
-ruff_format.help = "Ruff format hooks and tests."
+ruff_format.cmd = "ruff format hooks tests new_project.py"
+ruff_format.help = "Ruff format hooks, tests and wizard."
 
 ruff_check_template.cmd = "ruff --isolated check '{{ cookiecutter.package_name }}'/src '{{ cookiecutter.package_name }}'/tests"
 ruff_check_template.help = "Ruff check template src and tests."
@@ -147,6 +152,6 @@ markers = [
 ]
 
 [tool.agentic-project-cookiecutter.ci]
-test-python-versions = ["3.11", "3.12", "3.13"]
+test-python-versions = ["3.13", "3.14", "3.15"]
 
 

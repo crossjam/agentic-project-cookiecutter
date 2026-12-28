@@ -8,30 +8,21 @@
     "project_short_description": "Thing for humans, presumably like you!",
     "cli_name": "{{ cookiecutter.package_name }}",
     "project_version": "0.1.0",
-    "_python_versions": ["3.9", "3.13"],
+    "_python_versions": ["3.13", "3.14", "3.15"],
     "python_version_min": "{{ cookiecutter._python_versions[0] }}",
     "python_version_max": "4.0",
     "python_version_dev": "{{ cookiecutter._python_versions[-1] }}",
     "repository": "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.package_name }}",
-    "build_backend": [
-	"uv",
-	"hatch"
-    ],
     "readme_badges": true,
-    "create_github_repo": true,
+    "initialize_roborev": false,
+    "create_github_repo": false,
     "make_github_repo_private": false,
     "license": [
 	"Apache-2.0",
 	"MIT",
-	"AGPL-3.0",
-	"BSD-2-Clause",
 	"BSD-3-Clause",
-	"BSL-1.0",
-	"CC0-1.0",
-	"EPL-2.0",
-	"GPL-2.0",
 	"GPL-3.0",
-	"LGPL-2.1",
+	"MPL-2.0",
 	"no-license"
     ],
     "use_pydantic_settings": true,
@@ -59,10 +50,10 @@
     ],
     "_github_enable_pages": false,
     "__prompts__": {
-	"name": "Your full name",
+	"full_name": "Your full name",
 	"year": "What year is it",
 	"email": "Your email address",
-	"github_username": "Your GitHub user name",
+	"github_username": "GitHub login (without @ or spaces)",
 	"project_name": "Human readable project name",
 	"package_name": "Valid Python module name",
 	"project_short_description": "Elevator pitch for your project",
@@ -71,29 +62,18 @@
 	"python_version_min": "Minimum Python version (inclusive)",
 	"python_version_max": "Maximum Python version (non-inclusive)",
 	"python_version_dev": "Python version to use in development",
-	"build_backend": {
-	    "__prompt__":"Package build backend",
-	    "uv": "UV build backend",
-	    "hatch": "Hatchling, the official PyPA build backend"
-	},
 	"repository": "GitHub project URL",
 	"readme_badges": "Include badges in project README.md",
+	"initialize_roborev": "Install local roborev Git hooks and start its daemon",
 	"create_github_repo": "Create public GitHub repository and sync",
 	"make_github_repo_private": "Make the GitHub repository private",
 	"license": {
 	    "__prompt__":"Pick a license for this project",
-
 	    "Apache-2.0": "Apache License 2.0",
 	    "MIT": "MIT License",
-	    "AGPL-3.0": "GNU Affero General Public License v3.0",
-	    "BSD-2-Clause": "BSD 2-Clause 'Simplified' License",
 	    "BSD-3-Clause": "BSD 3-Clause 'New' or 'Revised' License",
-	    "BSL-1.0": "Boost Software License 1.0",
-	    "CC0-1.0": "Creative Commons Zero v1.0 Universal",
-	    "EPL-2.0": "Eclipse Public License 2.0",
-	    "GPL-2.0": "GNU General Public License v2.0",
 	    "GPL-3.0": "GNU General Public License v3.0",
-	    "LGPL-2.1": "GNU Lesser General Public License v2.1",
+	    "MPL-2.0": "Mozilla Public License 2.0",
 	    "no-license": "No License"
 	},
 	"os_testing_matrix": {
@@ -118,6 +98,3 @@
 	}
     }
 }
-
-
-

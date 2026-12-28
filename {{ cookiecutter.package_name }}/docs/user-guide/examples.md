@@ -32,7 +32,7 @@ This page provides practical examples of using {{ cookiecutter.project_name }}.
 {{ cookiecutter.cli_name }} --log-level ERROR [command]
 ```
 
-{% if cookiecutter.use_pydantic_settings -%}
+{% if cookiecutter.use_pydantic_settings|string|lower == 'true' -%}
 ### Using with Configuration
 
 ```bash

@@ -75,7 +75,7 @@ def available_python_versions() -> list[str]:
 
     for vinfo in version_data:
         v = Version(vinfo["version"])
-        if v.is_prerelease:
+        if v.is_prerelease or v.major != 3 or v.minor < 13:
             continue
         version = Version(f"{v.major}.{v.minor}")
         versions.add(version)
@@ -87,8 +87,8 @@ def pre_prompt(config_file: str | Path | None = None) -> int:
     """Things to do before prompting the user.
 
     - Check for availability of mandatory tools; uv and git
-    - Fetch GitHub user.name from git config.
-    - Fetch GitHub user.email from git config.
+    - Read the author name and email from Git.
+    - Use the authenticated GitHub login when available.
     - Find available Python versions excluding pre-releases.
     - Check for optional tool gh and disable GitHub prompting if not found.
 
@@ -103,13 +103,12 @@ def pre_prompt(config_file: str | Path | None = None) -> int:
 
     discovered = {}
 
-    git_global_config = sh.git.config.bake("--global")
-
-    for key, target in [("github_username", "user.name"), ("email", "user.email")]:
+    for key, target in [("full_name", "user.name"), ("email", "user.email")]:
         with suppress((sh.CommandNotFound, sh.ErrorReturnCode_1)):
-            discovered[key] = git_global_config(target).strip()
+            discovered[key] = sh.git.config(target).strip()
 
-    discovered["_python_versions"] = available_python_versions()
+    if versions := available_python_versions():
+        discovered["_python_versions"] = versions
 
     config_file = Path(config_file or "cookiecutter.json")
     cookiecutter = json.loads(config_file.read_text())
@@ -120,12 +119,18 @@ def pre_prompt(config_file: str | Path | None = None) -> int:
     except sh.CommandNotFound:
         logger.optional("gh is not available, disabling GitHub prompts.")
         for item in [
-            "_github_enabled_pages",
             "create_github_repo",
             "make_github_repo_private",
         ]:
             cookiecutter.pop(item, None)
             cookiecutter["__prompts__"].pop(item, None)
+
+    else:
+        with suppress(sh.ErrorReturnCode, sh.TimeoutException):
+            login = sh.gh("api", "user", "--jq", ".login", _timeout=5).strip()
+            if login:
+                discovered["github_username"] = login
+                discovered["_github_login"] = login
 
     cookiecutter |= discovered
 

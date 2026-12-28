@@ -25,7 +25,7 @@ Then run the CLI:
 - Modern Python packaging with `uv` support
 - CLI interface built with Typer
 - Structured logging with Loguru
-{% if cookiecutter.use_pydantic_settings -%}
+{% if cookiecutter.use_pydantic_settings|string|lower == 'true' -%}
 - Configuration management with Pydantic Settings
 {% endif -%}
 - Type checking with ty

@@ -1,4 +1,4 @@
-# Default loguru logging configuration for scrobbledb
+# Default loguru logging configuration for {{ cookiecutter.package_name }}
 #
 # This configuration provides sensible defaults for logging.
 # You can customize this file or create your own and use --log-config to point to it.
@@ -15,7 +15,7 @@ colorize = true
 
 # Uncomment to enable file logging
 # [[handlers]]
-# sink = "scrobbledb.log"
+# sink = "{{ cookiecutter.package_name }}.log"
 # level = "DEBUG"
 # format = "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name}:{function}:{line} - {message}"
 # rotation = "10 MB"

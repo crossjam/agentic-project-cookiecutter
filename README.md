@@ -1,4 +1,4 @@
-[![gh:crossjam/python-package-cookiecutter][python-package-cookiecutter-badge]][python-package-cookiecutter] 
+[![gh:crossjam/agentic-project-cookiecutter][python-package-cookiecutter-badge]][python-package-cookiecutter]
 [![releases][release-badge]][releases] 
 [![test-status][test-status-badge]][testing-workflow]
 
@@ -32,45 +32,47 @@ generating code.
 - **Fast Dependencies** - [uv](https://docs.astral.sh/uv/) for lightning-fast package management
 - **Quality Tools** - Pre-configured ruff, ty, pytest, and coverage reporting
 - **Documentation** - [MkDocs](https://www.mkdocs.org/) with auto-deployment to GitHub Pages
-- **Flexible** - Optional Pydantic settings, multiple build backends, cross-platform testing
+- **Flexible** - Optional Pydantic settings, uv builds, cross-platform testing
+
+Generated repositories include shared agent guidance for Codex, Claude Code,
+Pi, OpenCode and Copilot. They include roborev review guidelines and tasks.
+Generation is local by default. Opt in with `create_github_repo=true` to create
+and push a repository, and set `make_github_repo_private=true` for private visibility.
+Choose `initialize_roborev` to install local Git hooks and start the daemon.
+The template and generated packages require Python 3.13 or later.
+Use uv with `uv audit` support (tested with 0.13.5).
 
 ## Quick Start
 
 ### Create Your Project
 
-```console
-# With uvx (recommended)
-uvx cookiecutter gh:crossjam/agentic-project-cookiecutter
+From this checkout, run `uv run poe new` for six questions. Supply the
+project name to skip the first one.
 
-# Or with pip
-pip install cookiecutter
-cookiecutter gh:crossjam/agentic-project-cookiecutter
+```console
+uv run poe new "Lumen Gallery"
 ```
+
+Projects are created next to this checkout by default. Use `-o ~/projects`
+to choose another parent directory. See the [quick start](docs/quickstart.md)
+for profiles and saved preferences. For all settings, run `uv run cookiecutter .`
+or `uvx cookiecutter gh:crossjam/agentic-project-cookiecutter`.
 
 ### Start Developing
 
 ```console
-cd your-new-project
-poe --help          # See all available tasks
-poe qc              # Run quality checks
-poe test            # Run tests
-poe publish_patch   # Release to PyPI
+cd ../lumen_gallery
+uv run poe --help
+uv run --locked poe qc        # Lint, formatting check, types and tests
+uv run --locked poe security  # Source scan and online dependency audit
+uv run --locked pip-audit --local --skip-editable  # Audit installed packages
+uv run --locked poe ci        # Checks, coverage, audit and distribution build
 ```
-
-**That's it!** Your package is now live on PyPI with documentation deployed to 
-GitHub Pages.
 
 ## Documentation
 
-For detailed information, see the complete documentation from the
-original repository:
-
-📚 **[https://jnyjny.github.io/python-package-cookiecutter/](https://jnyjny.github.io/python-package-cookiecutter/)**
-
-- **[Overview](https://jnyjny.github.io/python-package-cookiecutter/overview/)** - Template features and benefits
-- **[Quick Start](https://jnyjny.github.io/python-package-cookiecutter/quickstart/)** - Step-by-step getting started guide  
-- **[Template Guide](https://jnyjny.github.io/python-package-cookiecutter/template-guide/)** - Detailed feature documentation
-- **[Customization](https://jnyjny.github.io/python-package-cookiecutter/customization/)** - How to modify your generated project
+See the [quick start](docs/quickstart.md), [template guide](docs/template-guide.md)
+and [customization guide](docs/customization.md).
 
 ## Contributing
 
@@ -91,7 +93,7 @@ This template is released under the Apache License 2.0. Generated projects use t
 [python-package-cookiecutter]: https://github.com/crossjam/agentic-project-cookiecutter
 [release-badge]: https://img.shields.io/github/v/release/crossjam/agentic-project-cookiecutter?sort=semver&display_name=tag&style=for-the-badge&color=green
 [releases]: https://github.com/crossjam/agentic-project-cookiecutter/releases
-[test-status-badge]: https://img.shields.io/github/actions/workflow/status/crossjam/python-package-cookiecutter/release.yaml?style=for-the-badge&label=Tests
+[test-status-badge]: https://img.shields.io/github/actions/workflow/status/crossjam/agentic-project-cookiecutter/release.yaml?style=for-the-badge&label=Tests
 [testing-workflow]: https://github.com/crossjam/agentic-project-cookiecutter/actions/workflows/release.yaml
 [cookiecutter]: https://cookiecutter.readthedocs.io/en/stable/index.html
 [templates]: https://www.cookiecutter.io/templates

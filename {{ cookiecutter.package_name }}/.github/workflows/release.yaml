@@ -10,64 +10,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  pull-requests: read
+  contents: read
 
 jobs:
-  get-python-versions:
-    name: Get Python test versions from pyproject.toml
-    runs-on: ubuntu-latest
-    outputs:
-      python-versions: {% raw %}${{ steps.extract.outputs.versions }}{% endraw %}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-      - name: Extract Python test versions
-        id: extract
-        run: |
-          # Try to extract test versions from pyproject.toml, fallback to default if missing
-          if versions=$(uv run toml get --toml-path pyproject.toml tool.{{ cookiecutter.package_name }}.ci.test-python-versions 2>/dev/null); then
-            echo "Using Python versions from pyproject.toml: $versions"
-            echo "versions=$versions" >> $GITHUB_OUTPUT
-          else
-            echo "No test-python-versions found in pyproject.toml, using default versions"
-            echo 'versions={{ cookiecutter.python_testing_matrix }}' >> $GITHUB_OUTPUT
-          fi
-
   test:
-    name: Test
-    needs: get-python-versions
-{%- raw %}
-    runs-on: ${{ matrix.os }}
-{%- endraw %}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ {{ cookiecutter.os_testing_matrix }} ]
-        python-version: {% raw %}${{ fromJSON(needs.get-python-versions.outputs.python-versions) }}{% endraw %}
+    uses: ./.github/workflows/ci.yml
 
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install uv and set Python version.
-        uses: astral-sh/setup-uv@v6
-        with:
-{%- raw %}          
-          python-version: ${{ matrix.python-version }}
-{%- endraw %}
-          enable-cache: true
-
-{% raw %}
-      - name: Run tests - ${{ matrix.python-version }} - ${{ matrix.os }}
-{%- endraw %}        
-        run: |
-          uv run --all-extras pytest
+  security:
+    uses: ./.github/workflows/security.yml
 
   build:
     name: Build Package
-    needs: test
+    needs: [test, security]
     if: |
       github.ref_type == 'tag' &&
       startsWith(github.ref, 'refs/tags/v') &&
@@ -76,14 +30,14 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v7
 
       - name: Build package
         run: |
-          uv build
+          uv run --locked poe build
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -93,6 +47,8 @@ jobs:
           retention-days: 1  # Minimum allowed, but artifacts are only needed within same workflow
 
   publish:
+    permissions:
+      id-token: write
     name: Publish to PyPI
     needs: build
     if: |
@@ -116,6 +72,8 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
 
   github-release:
+    permissions:
+      contents: write
     name: Create GitHub Release & Update Changelog
     needs: build
     if: |
@@ -127,7 +85,7 @@ jobs:
     
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -191,6 +149,8 @@ jobs:
           token: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw %}
 
   deploy-docs:
+    permissions:
+      contents: write
     name: Deploy Documentation
     needs: [publish, github-release]
     if: |

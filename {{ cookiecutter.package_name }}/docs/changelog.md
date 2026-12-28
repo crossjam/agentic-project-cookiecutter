@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of {{ cookiecutter.project_name }}
 - Command-line interface with Typer
 - Structured logging with Loguru
-{% if cookiecutter.use_pydantic_settings -%}
+{% if cookiecutter.use_pydantic_settings|string|lower == 'true' -%}
 - Configuration management with Pydantic Settings
 {% endif -%}
 - Type checking with ty

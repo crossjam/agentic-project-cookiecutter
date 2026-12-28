@@ -1,7 +1,8 @@
 """test {{ cookiecutter.package_name }} CLI: {{ cookiecutter.cli_name }}."""
 
-from typer.testing import CliRunner
 import importlib
+
+from typer.testing import CliRunner
 
 main_module_name = "{{ cookiecutter.package_name }}.__main__"
 main_module = importlib.import_module(main_module_name)

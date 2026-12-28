@@ -1,14 +1,15 @@
 """Build process validation tests for generated projects."""
 
 import os
+import re
 import shutil
 import subprocess
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 
 import pytest
-from cookiecutter.main import cookiecutter as bake
 
 
 class TestBuildValidation:
@@ -274,49 +275,11 @@ class TestBuildValidation:
             assert f_name == s_name, f"File {f_name} differs from {s_name}"
             assert f_size == s_size, f"File {f_name} size differs {f_size} != {s_size}"
 
-    def test_build_with_different_backends(
-        self,
-        tmp_path_factory: pytest.TempPathFactory,
-        template_root: Path,
-        cookiecutter_extra_context: dict,
-    ) -> None:
-        """Test building with different build backends."""
-        backends_to_test = ["uv", "hatch"]
-
-        for backend in backends_to_test:
-            tmp_path = tmp_path_factory.mktemp(f"build_{backend}")
-
-            cookiecutter_extra_context |= {
-                "build_backend": backend,
-                "package_name": f"build_test_{backend}",
-            }
-
-            project_path = bake(
-                template=str(template_root),
-                no_input=True,
-                extra_context=cookiecutter_extra_context,
-                output_dir=tmp_path,
-            )
-
-            # Test build
-            result = subprocess.run(
-                ["uv", "build"],  # noqa: S607
-                cwd=project_path,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            assert result.returncode == 0, (
-                f"Build with {backend} backend failed: {result.stderr}"
-            )
-
-            # Check artifacts exist
-            dist_dir = Path(project_path) / "dist"
-            wheel_files = list(dist_dir.glob("*.whl"))
-            sdist_files = list(dist_dir.glob("*.tar.gz"))
-
-            assert len(wheel_files) >= 1, f"No wheel produced with {backend} backend"
-            assert len(sdist_files) >= 1, f"No sdist produced with {backend} backend"
+    def test_uv_backend(self, generated_template_path: Path) -> None:
+        """Verify packaging tools use the uv backend even outside the CLI."""
+        project = generated_template_path / "pyproject.toml"
+        metadata = tomllib.loads(project.read_text())
+        assert metadata["build-system"]["build-backend"] == "uv_build"
 
     def test_package_size_reasonable(
         self,
@@ -393,8 +356,6 @@ class TestBuildValidation:
         # Check pyproject.toml version
         pyproject_file = generated_template_path / "pyproject.toml"
         pyproject_content = pyproject_file.read_text()
-
-        import re
 
         version_match = re.search(r'version\s*=\s*"([^"]+)"', pyproject_content)
         assert version_match, "Should find version in pyproject.toml"
