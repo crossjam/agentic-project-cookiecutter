@@ -1,12 +1,12 @@
 [project]
 name = "{{cookiecutter.package_name}}"
 version = "{{cookiecutter.project_version}}"
-description = "{{cookiecutter.project_short_description}}"
+description = {{ cookiecutter.project_short_description | tojson }}
 readme = "README.md"
 {% if cookiecutter.license != 'no-license' -%}
 license = "{{ cookiecutter.license }}"
 {%- endif %}
-authors = [{name = "{{ cookiecutter.github_username }}", email = "{{ cookiecutter.email }}"}]
+authors = [{name = {{ cookiecutter.full_name | tojson }}, email = {{ cookiecutter.email | tojson }}}]
 requires-python = ">={{ cookiecutter.python_version_min }},<{{ cookiecutter.python_version_max }}"
 dependencies = [
     "loguru",

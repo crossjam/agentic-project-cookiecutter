@@ -57,60 +57,42 @@ class TestConfigurationMatrix:
         assert list(dist.glob("*.tar.gz"))
 
     @pytest.mark.parametrize(
-        "license_name",
-        ["MIT", "Apache-2.0", "GPL-3.0", "no-license"],
+        ("license_name", "heading"),
+        [
+            ("Apache-2.0", "Apache License"),
+            ("MIT", "MIT License"),
+            ("GPL-3.0", "GNU GENERAL PUBLIC LICENSE"),
+            ("BSD-3-Clause", "BSD 3-Clause License"),
+            ("MPL-2.0", "Mozilla Public License Version 2.0"),
+            ("no-license", None),
+        ],
     )
     def test_license_variations(
         self,
-        tmp_path_factory: pytest.TempPathFactory,
+        tmp_path: Path,
         template_root: Path,
         license_name: str,
+        heading: str | None,
     ) -> None:
-        """Test different license configurations."""
-        tt = str.maketrans({"-": "_", ".": "_", " ": "_"})
-
-        pkg_name = f"license_test_{license_name.translate(tt)}".lower()
-        tmp_path = tmp_path_factory.mktemp(pkg_name)
-
-        context = {
-            "license": license_name,
-            "create_github_repo": False,
-            "package_name": pkg_name,
-        }
-
-        project_path = bake(
-            template=str(template_root),
-            no_input=True,
-            extra_context=context,
-            output_dir=tmp_path,
+        """Check the selected license text and distribution metadata together."""
+        project = Path(
+            bake(
+                template=str(template_root),
+                no_input=True,
+                accept_hooks=False,
+                default_config={"replay_dir": str(tmp_path)},
+                extra_context={"license": license_name, "package_name": "license_test"},
+                output_dir=tmp_path,
+            )
         )
-
-        project_path = Path(project_path)
-
-        # Verify LICENSE file exists and contains expected content
-        license_file = project_path / "LICENSE"
-
-        if license_name == "no-license":
-            assert not license_file.exists(), "no-license: LICENSE should not exist."
-            pytest.skip("No LICENSE file expected for no-license configuration")
-
-        assert license_file.exists(), f"LICENSE file missing for {license}"
-
-        license_content = license_file.read_text()
-
-        # Verify license-specific content
-        match license_name:
-            case "MIT":
-                assert "MIT License" in license_content
-            case "Apache-2.0":
-                assert "Apache License" in license_content
-            case "GPL-3.0":
-                assert "GNU GENERAL PUBLIC LICENSE" in license_content
-
-        # Verify pyproject.toml license field
-        pyproject_content = (project_path / "pyproject.toml").read_text()
-        if license_name != "no-license":
-            assert f'license = "{license_name}"' in pyproject_content
+        metadata = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+        license_file = project / "LICENSE"
+        if heading is None:
+            assert not license_file.exists()
+            assert "license" not in metadata
+        else:
+            assert heading in license_file.read_text()
+            assert metadata["license"] == license_name
 
     @pytest.mark.parametrize("log_to_file", [True, False])
     @pytest.mark.parametrize("use_pydantic_settings", [True, False])

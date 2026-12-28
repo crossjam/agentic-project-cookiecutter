@@ -1,7 +1,4 @@
-"""{{ cookiecutter.cli_name }} CLI implementation.
-
-{{ cookiecutter.project_short_description }}
-"""
+"""{{ cookiecutter.cli_name }} CLI implementation."""
 
 import sys
 
@@ -24,7 +21,11 @@ cli.add_typer(
 )
 
 
-@cli.callback(invoke_without_command=True, no_args_is_help=True)
+@cli.callback(
+    invoke_without_command=True,
+    no_args_is_help=True,
+    help="{{ (cookiecutter.project_short_description | tojson)[1:-1] }}",
+)
 def global_callback(
     ctx: typer.Context,  # noqa: ARG001
     debug: bool = typer.Option(
@@ -34,7 +35,7 @@ def global_callback(
         help="Enable debugging output.",
     ),
 ) -> None:
-    """{{ cookiecutter.project_short_description }}"""
+    """Configure the CLI before running a command."""
     # {%- if cookiecutter.use_pydantic_settings|string|lower == 'true' %}
     ctx.obj = Settings()
     debug = debug or ctx.obj.debug

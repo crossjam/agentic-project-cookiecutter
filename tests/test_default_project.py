@@ -1,5 +1,6 @@
 """tests the contents of the generated package."""
 
+import ast
 import re
 import tomllib
 from pathlib import Path
@@ -36,12 +37,23 @@ def test_agent_project(template_root: Path, tmp_path: Path) -> None:
             extra_context={
                 "package_name": "widget_lib",
                 "cli_name": "widgets",
+                "full_name": "Alex Example",
+                "github_username": "alex-example",
+                "project_short_description": 'Group widgets by "color"',
                 "use_pydantic_settings": "false",
                 "log_to_file": "false",
             },
         )
     )
     source = project / "src" / "widget_lib"
+    tree = ast.parse((source / "__main__.py").read_text())
+    assert any(
+        isinstance(node, ast.keyword)
+        and node.arg == "help"
+        and isinstance(node.value, ast.Constant)
+        and node.value.value == 'Group widgets by "color"'
+        for node in ast.walk(tree)
+    )
     assert not (source / "settings.py").exists()
     assert "logger.add(" not in (source / "__main__.py").read_text()
     instructions = (project / "AGENTS.md").read_text()
@@ -55,6 +67,8 @@ def test_agent_project(template_root: Path, tmp_path: Path) -> None:
     assert (project / "REVIEW.md").is_file()
     assert "agent" not in config
     metadata = tomllib.loads((project / "pyproject.toml").read_text())
+    assert metadata["project"]["authors"][0]["name"] == "Alex Example"
+    assert metadata["project"]["description"] == 'Group widgets by "color"'
     assert metadata["project"]["requires-python"].startswith(">=3.13,")
     assert metadata["tool"]["widget_lib"]["ci"]["test-python-versions"][0] == "3.13"
     tasks = metadata["tool"]["poe"]["tasks"]

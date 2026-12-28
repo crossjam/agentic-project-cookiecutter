@@ -5,6 +5,7 @@ dependency management and `uv_build` for generated distributions.
 
 ## Where to make changes
 
+- Edit `new_project.py` for the six-question wizard.
 - Edit `cookiecutter.json` for prompts and defaults, and `hooks/` for setup.
   CLI overrides can be strings. Test both Boolean `false` and the string
   `"false"` when changing flags that enable external actions.
@@ -24,6 +25,7 @@ list the tasks available in the current directory.
 
 | From the repository root | Purpose |
 | --- | --- |
+| `uv run poe new` | Create a sibling project interactively |
 | `uv run poe test_fast` | Run the fast suite used by template CI |
 | `uv run poe test` | Run the full suite, including configuration and integration tests |
 | `uv run ruff check --no-fix tests` | Lint template tests without editing them |

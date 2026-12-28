@@ -215,34 +215,20 @@ docs/
 ```json
 {
     "package_name": "my_package",
-    "package_description": "A short description of the package",
-    "author_name": "Your Name", 
-    "author_email": "your.email@example.com",
+    "project_short_description": "A short description of the package",
+    "full_name": "Your Name",
+    "email": "your.email@example.com",
     "github_username": "yourusername",
     "project_version": "0.1.0"
 }
 ```
 
 #### License Options
-```json
-{
-    "license": [
-        "MIT",
-        "Apache-2.0", 
-        "GPL-3.0",
-        "BSD-2-Clause",
-        "BSD-3-Clause",
-        "BSL-1.0",
-        "CC0-1.0",
-        "EPL-2.0",
-        "GPL-2.0",
-        "LGPL-2.1",
-        "MPL-2.0",
-        "AGPL-3.0",
-        "no-license"
-    ]
-}
-```
+
+Choose Apache 2.0 (`Apache-2.0`), MIT (`MIT`), BSD 3-Clause (`BSD-3-Clause`),
+GNU GPLv3 (`GPL-3.0`) or Mozilla Public License 2.0 (`MPL-2.0`).
+The full questionnaire also offers `no-license`, which omits both the
+license file and the package license field.
 
 #### Feature Toggles
 ```json

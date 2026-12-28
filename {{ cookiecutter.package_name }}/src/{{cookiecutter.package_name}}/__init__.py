@@ -1,7 +1,4 @@
-"""{{ cookiecutter.package_name }}.
-
-{{ cookiecutter.project_short_description }}
-"""
+"""{{ cookiecutter.package_name }}."""
 
 from loguru import logger
 

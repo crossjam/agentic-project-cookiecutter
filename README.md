@@ -46,19 +46,22 @@ Use uv with `uv audit` support (tested with 0.13.5).
 
 ### Create Your Project
 
-```console
-# With uvx (recommended)
-uvx cookiecutter gh:crossjam/agentic-project-cookiecutter
+From this checkout, run `uv run poe new` for six questions. Supply the
+project name to skip the first one.
 
-# Or with pip
-pip install cookiecutter
-cookiecutter gh:crossjam/agentic-project-cookiecutter
+```console
+uv run poe new "Lumen Gallery"
 ```
+
+Projects are created next to this checkout by default. Use `-o ~/projects`
+to choose another parent directory. See the [quick start](docs/quickstart.md)
+for profiles and saved preferences. For all settings, run `uv run cookiecutter .`
+or `uvx cookiecutter gh:crossjam/agentic-project-cookiecutter`.
 
 ### Start Developing
 
 ```console
-cd your-new-project
+cd ../lumen_gallery
 uv run poe --help
 uv run --locked poe qc        # Lint, formatting check, types and tests
 uv run --locked poe security  # Source scan and online dependency audit
