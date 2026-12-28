@@ -195,3 +195,6 @@ cython_debug/
 
 # MacOS 
 .DS_Store/
+
+# Local replay context contains machine-specific paths and author details.
+/.cookiecutter.json

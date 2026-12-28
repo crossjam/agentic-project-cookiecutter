@@ -19,7 +19,7 @@
     ],
     "readme_badges": true,
     "initialize_roborev": false,
-    "create_github_repo": true,
+    "create_github_repo": false,
     "make_github_repo_private": false,
     "license": [
 	"Apache-2.0",

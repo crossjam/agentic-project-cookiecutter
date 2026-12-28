@@ -68,10 +68,10 @@ def post_gen_project() -> int:
         logger.optional("direnv is not available, skipping direnv allow.")
         direnv_allow = lambda *args, **kwargs: None
 
-    # {% if cookiecutter.create_github_repo is defined and cookiecutter.create_github_repo %}
+    # {% if cookiecutter.create_github_repo is defined and cookiecutter.create_github_repo|string|lower == 'true' %}
     gh_repo_create = sh.gh.repo.create.bake(
         "{{ cookiecutter.package_name }}",
-        # {% if cookiecutter.make_github_repo_private is defined and cookiecutter.make_github_repo_private %}
+        # {% if cookiecutter.make_github_repo_private is defined and cookiecutter.make_github_repo_private|string|lower == 'true' %}
         "--private",
         # {% else %}
         "--public",
@@ -84,7 +84,7 @@ def post_gen_project() -> int:
     gh_repo_create = lambda *args, **kwargs: None
     # {% endif %}
 
-    # {% if cookiecutter._github_enable_pages %}
+    # {% if cookiecutter._github_enable_pages|string|lower == 'true' %}
     gh_pages_enable = sh.gh.api.bake(
         "--silent",
         f"repos/{{ cookiecutter.github_username }}/{{ cookiecutter.package_name }}/pages",
@@ -125,7 +125,7 @@ def post_gen_project() -> int:
             logger.optional(f"Command failed: {cmd}")
             logger.optional(error.stderr.decode("utf-8").strip())
 
-    # {% if cookiecutter.initialize_roborev %}
+    # {% if cookiecutter.initialize_roborev|string|lower == 'true' %}
     try:
         sh.roborev("init")
     except (sh.CommandNotFound, sh.ErrorReturnCode) as error:

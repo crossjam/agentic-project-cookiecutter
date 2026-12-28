@@ -1,6 +1,6 @@
 # Configuration
 
-{% if cookiecutter.use_pydantic_settings -%}
+{% if cookiecutter.use_pydantic_settings|string|lower == 'true' -%}
 {{ cookiecutter.project_name }} uses Pydantic Settings for configuration management, which allows you to configure the application using environment variables, configuration files, or both.
 
 ## Environment Variables
@@ -28,7 +28,7 @@ The following settings are available:
 ### Logging Settings
 
 - `{{ cookiecutter.package_name.upper() }}_LOG_LEVEL`: Set the logging level (default: INFO)
-{% if cookiecutter.log_to_file -%}
+{% if cookiecutter.log_to_file|string|lower == 'true' -%}
 - `{{ cookiecutter.package_name.upper() }}_LOG_FILE`: Path to log file (default: {{ cookiecutter.package_name }}.log)
 {% endif -%}
 

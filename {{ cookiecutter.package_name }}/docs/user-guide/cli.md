@@ -46,7 +46,7 @@ The CLI uses structured logging with Loguru. You can control the log level using
 {{ cookiecutter.cli_name }} --log-level DEBUG [command]
 ```
 
-{% if cookiecutter.log_to_file -%}
+{% if cookiecutter.log_to_file|string|lower == 'true' -%}
 ## Log Files
 
 By default, logs are also written to `{{ cookiecutter.package_name }}.log` in the current directory.

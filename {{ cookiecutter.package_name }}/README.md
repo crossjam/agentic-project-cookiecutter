@@ -1,4 +1,4 @@
-{%- if cookiecutter.readme_badges %}
+{%- if cookiecutter.readme_badges|string|lower == 'true' %}
 [![Release][badge-release]][release]
 ![Version][badge-pypi-version]
 ![Release Date][badge-release-date]
@@ -116,7 +116,7 @@ The template includes MkDocs with {{ cookiecutter.mkdocs_theme }} theme and auto
 
 [python-package-cookiecutter-badge]: https://img.shields.io/badge/Made_With_Cookiecutter-python--package--cookiecutter-green?style=for-the-badge
 [python-package-cookiecutter]: https://github.com/JnyJny/python-package-cookiecutter
-{% if cookiecutter.readme_badges -%}
+{% if cookiecutter.readme_badges|string|lower == 'true' -%}
 [badge-release]: {{ cookiecutter.repository }}/actions/workflows/release.yaml/badge.svg
 [release]: {{ cookiecutter.repository }}/actions/workflows/release.yaml
 [badge-pypi-version]: https://img.shields.io/pypi/v/{{ cookiecutter.package_name }}

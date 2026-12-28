@@ -21,6 +21,8 @@ and automated PyPI publishing via GitHub Actions.
 
 Generated repositories include shared agent guidance for Codex, Claude Code,
 Pi, OpenCode and Copilot. They include roborev review guidelines and tasks.
+Generation is local by default. Opt in with `create_github_repo=true` to create
+and push a repository, and set `make_github_repo_private=true` for private visibility.
 Choose `initialize_roborev` to install local Git hooks and start the daemon.
 The template and generated packages require Python 3.13 or later.
 Use uv with `uv audit` support (tested with 0.13.5).

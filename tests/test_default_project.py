@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 import yaml
 from cookiecutter.exceptions import FailedHookException
+from cookiecutter.generate import generate_context
 from cookiecutter.main import cookiecutter as bake
+from cookiecutter.utils import create_env_with_context
 
 from .conftest import check_project_contents
 
@@ -31,9 +33,17 @@ def test_agent_project(template_root: Path, tmp_path: Path) -> None:
             output_dir=tmp_path,
             no_input=True,
             accept_hooks=False,
-            extra_context={"package_name": "widget_lib", "cli_name": "widgets"},
+            extra_context={
+                "package_name": "widget_lib",
+                "cli_name": "widgets",
+                "use_pydantic_settings": "false",
+                "log_to_file": "false",
+            },
         )
     )
+    source = project / "src" / "widget_lib"
+    assert not (source / "settings.py").exists()
+    assert "logger.add(" not in (source / "__main__.py").read_text()
     instructions = (project / "AGENTS.md").read_text()
     assert "src/widget_lib/" in instructions
     assert "uv run widgets --help" in instructions
@@ -70,3 +80,21 @@ def test_unsupported_python(template_root: Path, tmp_path: Path) -> None:
             no_input=True,
             extra_context={"python_version_min": "3.12", "create_github_repo": False},
         )
+
+
+def test_cli_false_flags(template_root: Path) -> None:
+    """String overrides from the CLI must never enable external side effects."""
+    context = generate_context(context_file=str(template_root / "cookiecutter.json"))
+    values = context["cookiecutter"]
+    assert values["create_github_repo"] is False
+    hook = (template_root / "hooks/post_gen_project.uv").read_text()
+    env = create_env_with_context(context)
+    for value in ("false", "False", False):
+        values.update(create_github_repo=value, initialize_roborev=value)
+        rendered = env.from_string(hook).render(**context)
+        assert "sh.gh.repo.create" not in rendered
+        assert "sh.roborev(" not in rendered
+    values.update(create_github_repo="true", initialize_roborev=True)
+    rendered = env.from_string(hook).render(**context)
+    assert "sh.gh.repo.create" in rendered
+    assert "sh.roborev(" in rendered

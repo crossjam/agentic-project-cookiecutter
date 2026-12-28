@@ -33,7 +33,7 @@ Check the version:
 {{ cookiecutter.cli_name }} --version
 ```
 
-{% if cookiecutter.use_pydantic_settings -%}
+{% if cookiecutter.use_pydantic_settings|string|lower == 'true' -%}
 ## Configuration
 
 {{ cookiecutter.project_name }} can be configured using environment variables or a configuration file. See [Configuration](configuration.md) for details.

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial project structure
 - CLI interface with Typer
 - Basic logging with Loguru
-{% if cookiecutter.use_pydantic_settings -%}
+{% if cookiecutter.use_pydantic_settings|string|lower == 'true' -%}
 - Configuration management with Pydantic Settings
 {% endif -%}
 - MkDocs documentation with {{ cookiecutter.mkdocs_theme }} theme
