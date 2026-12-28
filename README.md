@@ -2,12 +2,27 @@
 [![releases][release-badge]][releases] 
 [![test-status][test-status-badge]][testing-workflow]
 
-# Python Package Cookiecutter Template
+# (Python Package + Agentic Coding) Cookiecutter Template
+
+_Forked from https://github.com/JnyJny/python-package-cookiecutter_
 
 There are many [cookiecutter][cookiecutter] [templates][templates],
 but this one is mine and I'm sharing it with you. Create complete Python 
 packages with zero configuration - including CLI, testing, documentation, 
-and automated PyPI publishing via GitHub Actions.
+and automated PyPI publishing via GitHub Actions. 
+
+**crossjam supplemental commentary**
+
+This cookiecutter template has been, and is continually, extended to
+incorporate support for agentic coding. A stock AGENTS.md and
+CLAUDE.md are added to the generated as a start. There’s a nod towards
+structure that I’ve found useful, e.g. a plans directory. Further
+features, like selecting AI package dependencies, forthcoming. 
+
+The goal is to generate a cut, connect to one of the more popular
+agentic coding CLIs (Claude Code, Codex, Gemini CLI), and start
+generating code.
+
 
 ## Features
 
@@ -17,7 +32,7 @@ and automated PyPI publishing via GitHub Actions.
 - **Fast Dependencies** - [uv](https://docs.astral.sh/uv/) for lightning-fast package management
 - **Quality Tools** - Pre-configured ruff, ty, pytest, and coverage reporting
 - **Documentation** - [MkDocs](https://www.mkdocs.org/) with auto-deployment to GitHub Pages
-- **Flexible** - Optional Pydantic settings, multiple build backends, cross-platform testing
+- **Flexible** - Optional Pydantic settings, uv builds, cross-platform testing
 
 Generated repositories include shared agent guidance for Codex, Claude Code,
 Pi, OpenCode and Copilot. They include roborev review guidelines and tasks.
@@ -57,7 +72,13 @@ and [customization guide](docs/customization.md).
 
 ## Contributing
 
-Found a bug or want to contribute? Please see our [Contributing Guidelines](CONTRIBUTING.md) and feel free to open an issue or pull request.
+**Warning!!** This repo is mainly a personal project and auditionware
+for potential employers. Issues and PRs appreciated but may receive
+slow or untimely consideration. Feel free to fork and forge on!
+
+Found a bug or want to contribute? Please see the [Contributing
+Guidelines](CONTRIBUTING.md) and feel free to open an issue or pull
+request. 
 
 ## License
 

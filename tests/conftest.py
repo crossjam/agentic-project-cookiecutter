@@ -39,7 +39,7 @@ BASE_MANIFEST = [
     ("is_file", "uv.lock"),
 ]
 
-BASE_SRC = ["__init__.py", "__main__.py", "self_subcommand.py"]
+BASE_SRC = ["__init__.py", "__main__.py", "config_utils.py", "self_subcommand.py"]
 
 
 def generate_expected_manifest(cookiecutter_context: dict) -> list[tuple[str, str]]:

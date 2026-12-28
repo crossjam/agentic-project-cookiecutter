@@ -13,22 +13,19 @@ from .conftest import check_project_contents
 class TestConfigurationMatrix:
     """Test various cookiecutter configuration combinations."""
 
-    @pytest.mark.parametrize("build_backend", ["uv", "hatch"])
     @pytest.mark.parametrize("use_pydantic_settings", [True, False])
-    def test_build_backend_combinations(
+    def test_uv_build_with_settings(
         self,
         tmp_path_factory: pytest.TempPathFactory,
         template_root: Path,
-        build_backend: str,
         use_pydantic_settings: bool,  # noqa: FBT001
     ) -> None:
-        """Test different build backend and settings combinations."""
-        pkg_name = f"build_{build_backend}_{use_pydantic_settings}".lower()
+        """Verify uv builds distributions with and without settings."""
+        pkg_name = f"build_uv_{use_pydantic_settings}".lower()
 
         tmp_path = tmp_path_factory.mktemp(pkg_name)
 
         context = {
-            "build_backend": build_backend,
             "use_pydantic_settings": use_pydantic_settings,
             "create_github_repo": False,
             "package_name": pkg_name,
@@ -55,12 +52,9 @@ class TestConfigurationMatrix:
             )
             assert result.returncode == 0, result.stdout + result.stderr
 
-        # Verify pyproject.toml contains correct build system
-        pyproject_content = (project_path / "pyproject.toml").read_text()
-        if build_backend == "uv":
-            assert "uv_build" in pyproject_content
-        else:
-            assert "hatchling" in pyproject_content
+        dist = project_path / "dist"
+        assert list(dist.glob("*.whl"))
+        assert list(dist.glob("*.tar.gz"))
 
     @pytest.mark.parametrize(
         "license_name",
@@ -286,7 +280,6 @@ class TestConfigurationMatrix:
             "use_pydantic_settings": True,
             "log_to_file": True,
             "license": "Apache-2.0",
-            "build_backend": "uv",
             "package_name": "maximal_test",
             "readme_badges": True,
         }

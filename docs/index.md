@@ -30,7 +30,7 @@ Welcome to the comprehensive documentation for the Python Package Cookiecutter T
 ### Package Structure
 - **src/ layout** following Python packaging best practices
 - **Comprehensive testing** setup with pytest and coverage
-- **Multiple build backends** (uv or hatch)
+- **uv** for dependency management and packaging
 - **Semantic versioning** with automated changelog generation
 - **Cross-platform testing** (Linux, macOS, Windows)
 

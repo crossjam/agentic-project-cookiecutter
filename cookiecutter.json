@@ -13,10 +13,6 @@
     "python_version_max": "4.0",
     "python_version_dev": "{{ cookiecutter._python_versions[-1] }}",
     "repository": "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.package_name }}",
-    "build_backend": [
-	"uv",
-	"hatch"
-    ],
     "readme_badges": true,
     "initialize_roborev": false,
     "create_github_repo": false,
@@ -72,11 +68,6 @@
 	"python_version_min": "Minimum Python version (inclusive)",
 	"python_version_max": "Maximum Python version (non-inclusive)",
 	"python_version_dev": "Python version to use in development",
-	"build_backend": {
-	    "__prompt__":"Package build backend",
-	    "uv": "UV build backend",
-	    "hatch": "Hatchling, the official PyPA build backend"
-	},
 	"repository": "GitHub project URL",
 	"readme_badges": "Include badges in project README.md",
 	"initialize_roborev": "Install local roborev Git hooks and start its daemon",

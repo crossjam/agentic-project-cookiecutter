@@ -64,7 +64,6 @@ license [MIT]:
 use_pydantic_settings [True]: True/False
 log_to_file [False]: True/False
 create_github_repo [False]: True/False
-build_backend [uv]: uv/hatch
 ```
 
 #### Testing Configuration

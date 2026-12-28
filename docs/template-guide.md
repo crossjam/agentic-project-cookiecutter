@@ -258,7 +258,6 @@ docs/
 #### Build and CI Configuration
 ```json
 {
-    "build_backend": ["uv", "hatch"],
     "python_version_dev": "3.13",
     "python_testing_matrix": ["3.13", "3.14", "3.15"],
     "os_testing_matrix": "ubuntu-latest, macos-latest, windows-latest"
@@ -290,11 +289,10 @@ test-python-versions = ["3.13", "3.14", "3.15"]
 
 The workflow automatically detects and uses these versions.
 
-#### Build Backend Selection
-Choose between build backends:
+#### Packaging
 
-- **uv** (default): Fast dependency resolution
-- **hatch**: Traditional, well-established build system
+Generated projects use `uv_build`. Run `uv run --locked poe build` to create
+a wheel and source distribution in `dist/`.
 
 ## GitHub Actions Workflow Details
 
